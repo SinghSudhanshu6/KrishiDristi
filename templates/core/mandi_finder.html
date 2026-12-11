@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10" id="advisor-container"
+     data-modal-price="{{ crop.current_modal_price }}"
+     data-mandi-fee-pct="{{ fee_pct }}">
+
+    <!-- Header Section -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-slate-200">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-2">
+                <i data-lucide="award" class="w-3.5 h-3.5 text-amber-600"></i>
+                Advisory Feature F4: Net Profit Ranking Engine
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+                Best Mandi Net Profit Finder
+            </h1>
+            <p class="text-sm text-slate-500 mt-1">
+                Comparing regional mandis by what remains in your pocket after fuel, freight and mandi cess.
+            </p>
+        </div>
+
+        <!-- Crop Selector -->
+        <div class="flex flex-wrap items-center gap-2">
+            {% for c in crops %}
+            <a href="?crop={{ c.id }}" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all {% if c.id == crop.id %}bg-agro-700 text-white shadow-md{% else %}bg-white text-slate-700 border border-slate-200 hover:bg-slate-100{% endif %}">
+                <span>{{ c.emoji }}</span>
+                <span>{{ c.name }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Sliders to Dynamically Test Load & Freight -->
+    <div class="glass-card p-6 rounded-3xl border border-slate-200 shadow-sm mt-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+            <div>
+                <span class="text-xs font-bold text-agro-700 uppercase">Input Parameters</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-0.5">Adjust Harvest & Vehicle Cost</h3>
+                <p class="text-xs text-slate-500">Mandi rankings update instantly</p>
+            </div>
+
+            <!-- Qty Slider -->
+            <div>
+                <div class="flex justify-between items-center text-xs font-semibold text-slate-700 mb-1">
+                    <span>Total Harvest Quantity:</span>
+                    <span id="val-qty" class="text-agro-700 font-bold font-mono">{{ quantity }} Quintals</span>
+                </div>
+                <input type="range" id="slider-qty" min="10" max="250" step="10" value="{{ quantity }}" class="agro-slider">
+            </div>
+
+            <!-- Rate Slider -->
+            <div>
+                <div class="flex justify-between items-center text-xs font-semibold text-slate-700 mb-1">
+                    <span>Freight Rate (₹/qtl/km):</span>
+                    <span id="val-rate" class="text-agro-700 font-bold font-mono">₹{{ rate_km|floatformat:2 }}/qtl/km</span>
+                </div>
+                <input type="range" id="slider-rate" min="0.30" max="1.50" step="0.05" value="{{ rate_km }}" class="agro-slider">
+            </div>
+            <div>
+                <div class="flex justify-between text-sm mb-1.5">
+                    <label for="select-district" class="font-semibold text-slate-700">Your District (Nearest Mandi):</label>
+                </div>
+                <select id="select-district" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                        onchange="location.href='?crop={{ crop.id }}&quantity=' + document.getElementById('slider-qty').value + '&rate_km=' + document.getElementById('slider-rate').value + '&district=' + this.value">
+                    {% for d in districts %}<option value="{{ d }}" {% if d == district %}selected{% endif %}>{{ d }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ranked Mandis Grid -->
+    <div class="mt-10 space-y-6">
+        
+        <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span>Regional Mandis Ranked for {{ crop.name }}</span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-medium">Ranked by Net Profit</span>
+            </h2>
+            <span class="text-xs text-slate-400">Baseline comparison against nearest mandi</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {% for item in ranked_mandis %}
+            <div class="mandi-compare-card glass-card p-6 rounded-3xl border-2 {% if item.is_best %}border-emerald-500 bg-gradient-to-b from-emerald-50/70 via-white to-white shadow-xl{% else %}border-slate-200 shadow-sm{% endif %} relative flex flex-col justify-between"
+                 data-price="{{ item.mandi_price }}"
+                 data-distance="{{ item.distance_km }}"
+                 data-fee-pct="{{ item.mandi.market_fee_pct }}">
+
+                <!-- Best Value Badge -->
+                {% if item.is_best %}
+                <div class="best-value-badge absolute -top-3.5 left-6 bg-gradient-to-r from-amber-500 to-amber-600 text-white text-[11px] font-black uppercase px-3 py-1 rounded-full shadow-md flex items-center gap-1.5">
+                    <i data-lucide="crown" class="w-3.5 h-3.5"></i> #1 Best Net Profit Mandi
+                </div>
+                {% endif %}
+
+                <div>
+                    <!-- Header Info -->
+                    <div class="flex items-start justify-between gap-3 mt-2">
+                        <div>
+                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Rank #{{ forloop.counter }}</span>
+                            <h3 class="text-lg font-black text-slate-900">{{ item.mandi.name }}</h3>
+                            <div class="flex items-center gap-2 mt-1 text-xs text-slate-500 font-medium">
+                                <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-agro-600"></i> {{ item.distance_km }} km away</span>
+                                <span>•</span>
+                                <span>Fee: {{ item.mandi.market_fee_pct }}%</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-slate-400 block font-medium">Quoted Rate</span>
+                            <span class="text-lg font-black text-slate-900 font-mono">₹{{ item.mandi_price }}</span>
+                            <span class="text-[10px] text-slate-500 block">/qtl</span>
+                        </div>
+                    </div>
+
+                    <!-- Cost Deductions Breakdown -->
+                    <div class="mt-6 pt-4 border-t border-slate-100 space-y-2 text-xs">
+                        <div class="flex justify-between text-slate-600">
+                            <span>Gross Sale Value:</span>
+                            <span class="font-mono font-medium">₹{{ item.calc.gross_revenue|floatformat:0 }}</span>
+                        </div>
+                        <div class="flex justify-between text-rose-600">
+                            <span>Estimated Transport ({{ item.distance_km }} km):</span>
+                            <span class="font-mono card-trans-cost">-₹{{ item.calc.transport_cost|floatformat:0 }}</span>
+                        </div>
+                        <div class="flex justify-between text-rose-600">
+                            <span>Mandi Cess & Market Fee:</span>
+                            <span class="font-mono">-₹{{ item.calc.mandi_fee|floatformat:0 }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Net Take Home Box -->
+                <div class="mt-6 pt-4 border-t border-slate-200">
+                    <div class="p-4 rounded-2xl {% if item.is_best %}bg-agro-900 text-white shadow-md{% else %}bg-slate-50 border border-slate-200 text-slate-900{% endif %}">
+                        <div class="flex justify-between items-end">
+                            <div>
+                                <span class="text-[11px] {% if item.is_best %}text-emerald-300{% else %}text-slate-400{% endif %} font-bold block">Net Take-Home Cash:</span>
+                                <span class="text-2xl font-black font-mono card-net-profit {% if item.is_best %}text-amber-300{% else %}text-slate-900{% endif %}">
+                                    ₹{{ item.calc.net_profit|floatformat:0 }}
+                                </span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] {% if item.is_best %}text-emerald-200{% else %}text-slate-500{% endif %} block">Per Quintal Net:</span>
+                                <span class="text-xs font-black font-mono {% if item.is_best %}text-white{% else %}text-slate-700{% endif %}">
+                                    ₹{{ item.calc.net_profit_per_qtl|floatformat:0 }}/qtl
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Differential Pill -->
+                        <div class="mt-3 pt-2.5 border-t {% if item.is_best %}border-emerald-800/80{% else %}border-slate-200{% endif %} flex justify-between items-center text-[11px]">
+                            <span class="{% if item.is_best %}text-emerald-200{% else %}text-slate-500{% endif %}">vs Nearest Mandi:</span>
+                            <span class="font-bold {% if item.diff_vs_nearest > 0 %}text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded{% elif item.diff_vs_nearest == 0 %}text-slate-400{% else %}text-rose-400{% endif %}">
+                                {% if item.diff_vs_nearest > 0 %}+₹{{ item.diff_vs_nearest|floatformat:0 }} More Profit{% elif item.diff_vs_nearest == 0 %}Baseline Nearest{% else %}-₹{{ item.diff_vs_nearest|floatformat:0 }} Lower Profit{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/advisor.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <!-- Header Section -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-slate-200">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
+                <i data-lucide="radio" class="w-3.5 h-3.5 text-emerald-600"></i>
+                Section 7: Multilingual Channel Gateway & Web Simulator
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+                WhatsApp & IVR Voice Advisor Simulator
+            </h1>
+            <p class="text-sm text-slate-500 mt-1">
+                Test the end-to-end conversational advisory engine in Awadhi, Bhojpuri, and Hindi.
+            </p>
+        </div>
+    </div>
+
+    <!-- Dual Channel Simulator: WhatsApp (Left) vs Feature Phone IVR (Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 mt-10 items-start">
+        
+        <!-- Left: WhatsApp Smartphone Simulation (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+            
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></div>
+                    <h2 class="text-lg font-bold text-slate-900">Channel 1: WhatsApp Voice & Text Advisor</h2>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">Cloud API Webhook Simulator</span>
+            </div>
+
+            <!-- Quick Preset Audio Prompts Pills -->
+            <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2">
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Quick Try Voice Notes (Click to Play):</span>
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button class="preset-query-pill text-xs px-3 py-1.5 rounded-xl bg-agro-50 hover:bg-agro-100 text-agro-800 border border-agro-200 font-semibold flex items-center gap-1.5 transition-colors"
+                            data-query="आलू बेचन आज या रुक जाई? 40 क्विंटल आलू बा।" data-voice="true">
+                        <span>🎙️</span>
+                        <span>"Aloo bechun aaj ya ruk jaun?" (Awadhi)</span>
+                    </button>
+                    <button class="preset-query-pill text-xs px-3 py-1.5 rounded-xl bg-agro-50 hover:bg-agro-100 text-agro-800 border border-agro-200 font-semibold flex items-center gap-1.5 transition-colors"
+                            data-query="सरसों 50 क्विंटल है। मंडी में 5,450 दे रहे हैं। क्या करें?" data-voice="false">
+                        <span>💬</span>
+                        <span>"Sarson 50 qtl: 5,450 in Mandi" (Hindi)</span>
+                    </button>
+                    <button class="preset-query-pill text-xs px-3 py-1.5 rounded-xl bg-agro-50 hover:bg-agro-100 text-agro-800 border border-agro-200 font-semibold flex items-center gap-1.5 transition-colors"
+                            data-query="गेहूं का सरकारी रेट और खरीद केंद्र कहाँ है?" data-voice="true">
+                        <span>🎙️</span>
+                        <span>"Wheat MSP & purchase center?"</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- WhatsApp Phone Device Container -->
+            <div class="mx-auto whatsapp-phone flex flex-col h-[580px]">
+                
+                <!-- Phone Top Bar -->
+                <div class="bg-[#202c33] text-white px-4 py-3 flex items-center justify-between border-b border-slate-700">
+                    <div class="flex items-center gap-3">
+                        <div class="relative">
+                            <div class="w-10 h-10 rounded-full bg-agro-700 flex items-center justify-center text-white font-bold">
+                                🌾
+                            </div>
+                            <span class="w-3 h-3 rounded-full bg-emerald-400 absolute bottom-0 right-0 border-2 border-[#202c33]"></span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1">
+                                <h3 class="text-sm font-bold text-slate-100">KrishiDristi UP Mandi</h3>
+                                <i data-lucide="badge-check" class="w-4 h-4 text-emerald-400"></i>
+                            </div>
+                            <p class="text-[10px] text-emerald-400 font-medium">Official Farmer Advisory • Online</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 text-slate-400 text-sm">
+                        <select id="chat-lang-select" title="Reply language" class="bg-[#2a3942] text-slate-100 text-[11px] rounded-lg px-2 py-1 border border-slate-600 focus:outline-none">
+                            <option value="hi">हिन्दी</option>
+                            <option value="en">English</option>
+                            <option value="aw">अवधी</option>
+                            <option value="bh">भोजपुरी</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Chat Messages Scroll Area -->
+                <div id="chat-messages-container" class="whatsapp-chat-bg flex-grow p-4 overflow-y-auto space-y-3">
+                    
+                    <!-- Timestamp Header -->
+                    <div class="flex justify-center my-2">
+                        <span class="text-[10px] px-2.5 py-1 rounded-lg bg-[#182229] text-slate-400 shadow-sm">
+                            TODAY • ENCRYPTED END-TO-END
+                        </span>
+                    </div>
+
+                    <!-- Welcome Greeting from Bot -->
+                    <div id="chat-welcome" class="flex justify-start mb-3">
+                        <div class="chat-bubble-bot p-3.5 max-w-[88%] shadow-sm text-xs border border-slate-700/50">
+                            <p class="leading-relaxed text-slate-200">
+                                🙏 <strong>राम-राम किसान भाई!</strong> कृषि दृष्टि मंडी सलाहकार में आपका स्वागत है।
+                            </p>
+                            <p class="mt-2 text-slate-300">
+                                अपनी फसल का नाम, मात्रा (क्विंटल) और जिला बताएं, या नीचे बोलकर वॉइस नोट भेजें:
+                            </p>
+                            <div class="mt-2.5 p-2 rounded-lg bg-[#111b21] text-emerald-300 text-[11px] font-mono">
+                                💡 उदाहरण: "आलू बेचन आज या रुक जाई? 40 क्विंटल आलू बा।"
+                            </div>
+                            <div class="text-[10px] text-slate-400 text-right mt-2">09:15 AM</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Phone Bottom Input Area -->
+                <div class="bg-[#202c33] p-3 flex items-center gap-2 border-t border-slate-700">
+                    <button id="chat-voice-btn" class="w-9 h-9 rounded-full bg-agro-700 text-white flex items-center justify-center hover:bg-agro-600 transition-colors" title="Send Voice Query">
+                        <i data-lucide="mic" class="w-4 h-4"></i>
+                    </button>
+
+                    <div class="flex-grow relative">
+                        <input type="text" id="chat-user-input" placeholder="Type message in Hindi / English..." 
+                               class="w-full bg-[#2a3942] text-slate-100 placeholder-slate-400 text-xs px-3.5 py-2.5 rounded-2xl focus:outline-none focus:ring-1 focus:ring-agro-500">
+                    </div>
+
+                    <button id="chat-send-btn" class="w-9 h-9 rounded-full bg-agro-600 text-white flex items-center justify-center hover:bg-agro-500 transition-colors shadow">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Right: Feature Phone IVR / Missed-Call Simulator (5 cols) -->
+        <div class="lg:col-span-5 space-y-4">
+            
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-3 h-3 rounded-full bg-amber-500"></div>
+                    <h2 class="text-lg font-bold text-slate-900">Channel 2: Feature Phone IVR</h2>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">Free Missed-Call & DTMF</span>
+            </div>
+
+            <div class="glass-card p-6 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+                
+                <!-- Missed Call Callback Button -->
+                <div>
+                    <span class="text-xs font-bold text-slate-500 uppercase">Step 1: Farmer Gives Missed Call</span>
+                    <button id="trigger-missed-call-btn" class="mt-2 w-full py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 flex items-center justify-center gap-2">
+                        <i data-lucide="phone-outgoing" class="w-4 h-4"></i>
+                        <span>Simulate Missed Call to 1800-180-1551</span>
+                    </button>
+                    <p class="text-[11px] text-slate-400 mt-1.5 text-center">
+                        Provider rejects call (₹0 cost to farmer) & Django places immediate outbound call.
+                    </p>
+                </div>
+
+                <!-- Feature Phone Display Screen -->
+                <div class="p-4 rounded-2xl bg-slate-900 text-emerald-400 font-mono text-center border-2 border-slate-700 shadow-inner">
+                    <div class="text-[10px] text-slate-400 uppercase tracking-widest">Phone Display</div>
+                    <div id="ivr-screen-display" class="text-sm font-bold mt-1 text-emerald-300">
+                        Ready • Press Keys to Interact
+                    </div>
+                </div>
+
+                <!-- Audio Output Speech Box -->
+                <div id="ivr-audio-prompt" class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-slate-800 text-xs min-h-[70px] flex flex-col justify-center">
+                    <span class="text-emerald-800 font-bold block">Spoken Prompt (Hindi Speech):</span>
+                    <span class="text-slate-600">"Press 1 for prices, 2 for best mandi, 3 for MSP, 4 for price alert."</span>
+                </div>
+
+                <!-- Tactile DTMF Keypad (Section 7.3) -->
+                <div>
+                    <span class="text-xs font-bold text-slate-500 uppercase block mb-3 text-center">DTMF Menu Keypad (Section 7.3)</span>
+                    <div class="grid grid-cols-3 gap-3 max-w-[240px] mx-auto">
+                        
+                        <button class="dialpad-key" data-digit="1">
+                            <span class="text-lg font-black text-slate-900">1</span>
+                            <span class="text-[9px] font-bold text-slate-400">PRICES</span>
+                        </button>
+                        <button class="dialpad-key" data-digit="2">
+                            <span class="text-lg font-black text-slate-900">2</span>
+                            <span class="text-[9px] font-bold text-slate-400">BEST MANDI</span>
+                        </button>
+                        <button class="dialpad-key" data-digit="3">
+                            <span class="text-lg font-black text-slate-900">3</span>
+                            <span class="text-[9px] font-bold text-slate-400">MSP</span>
+                        </button>
+
+                        <button class="dialpad-key" data-digit="4">
+                            <span class="text-lg font-black text-slate-900">4</span>
+                            <span class="text-[9px] font-bold text-slate-400">ALERT</span>
+                        </button>
+                        <button class="dialpad-key" data-digit="5">
+                            <span class="text-lg font-black text-slate-900">5</span>
+                            <span class="text-[9px] font-bold text-slate-400">JKL</span>
+                        </button>
+                        <button class="dialpad-key" data-digit="6">
+                            <span class="text-lg font-black text-slate-900">6</span>
+                            <span class="text-[9px] font-bold text-slate-400">MNO</span>
+                        </button>
+
+                        <button class="dialpad-key" data-digit="7">
+                            <span class="text-lg font-black text-slate-900">7</span>
+                            <span class="text-[9px] font-bold text-slate-400">PQRS</span>
+                        </button>
+                        <button class="dialpad-key" data-digit="8">
+                            <span class="text-lg font-black text-slate-900">8</span>
+                            <span class="text-[9px] font-bold text-slate-400">TUV</span>
+                        </button>
+                        <button class="dialpad-key" data-digit="9">
+                            <span class="text-lg font-black text-slate-900">9</span>
+                            <span class="text-[9px] font-bold text-slate-400">REPEAT</span>
+                        </button>
+
+                        <button class="dialpad-key" data-digit="*">
+                            <span class="text-lg font-black text-slate-900">*</span>
+                        </button>
+                        <button class="dialpad-key" data-digit="0">
+                            <span class="text-lg font-black text-slate-900">0</span>
+                            <span class="text-[9px] font-bold text-slate-400">END CALL</span>
+                        </button>
+                        <button class="dialpad-key" data-digit="#">
+                            <span class="text-lg font-black text-slate-900">#</span>
+                        </button>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{{ chat_json|json_script:"chat-data" }}
+<script src="{% static 'js/simulator.js' %}"></script>
+{% endblock %}

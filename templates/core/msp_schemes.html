@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <!-- Header -->
+    <div class="pb-8 border-b border-slate-200">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold mb-2">
+            <i data-lucide="building-2" class="w-3.5 h-3.5 text-blue-600"></i>
+            Advisory Feature F5 & F14: Minimum Support Price (MSP) Intelligence
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            Government MSP & Procurement Windows
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+            Official government floor prices, active procurement depots across Uttar Pradesh, and DBT payment guidelines.
+        </p>
+    </div>
+
+    <!-- MSP vs Mandi Live Comparison Grid -->
+    <div class="mt-8 space-y-4">
+        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <span>Commodity MSP vs Open Mandi Rate Comparison</span>
+            <span class="text-xs bg-agro-100 text-agro-800 font-bold px-2.5 py-0.5 rounded-full">Rabi & Kharif 2026-27</span>
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {% for crop in crops %}
+            {% if crop.msp %}
+            <div class="glass-card p-6 rounded-3xl border-2 {% if crop.current_modal_price < crop.msp %}border-blue-500 bg-gradient-to-b from-blue-50/60 via-white to-white shadow-lg{% else %}border-slate-200 shadow-sm{% endif %} flex flex-col justify-between">
+                
+                <div>
+                    <!-- Header -->
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-3xl">{{ crop.emoji }}</span>
+                        {% if crop.current_modal_price < crop.msp %}
+                        <span class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-blue-600 text-white shadow-sm animate-pulse">
+                            🚨 Sell at Govt Center
+                        </span>
+                        {% else %}
+                        <span class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                            Sell in Open Mandi
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <h3 class="text-xl font-extrabold text-slate-900">{{ crop.name }}</h3>
+                    <p class="text-xs text-slate-500 font-devanagari">{{ crop.name_hi }}</p>
+
+                    <!-- Price Comparison Cards -->
+                    <div class="grid grid-cols-2 gap-3 mt-5">
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase block">Open Mandi Rate</span>
+                            <div class="text-lg font-black text-slate-800 font-mono mt-0.5">₹{{ crop.current_modal_price }}</div>
+                            <span class="text-[10px] text-slate-500">Agmarknet Modal</span>
+                        </div>
+
+                        <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200">
+                            <span class="text-[10px] font-bold text-blue-700 uppercase block">Government MSP</span>
+                            <div class="text-lg font-black text-blue-900 font-mono mt-0.5">₹{{ crop.msp }}</div>
+                            <span class="text-[10px] text-blue-600 font-medium">Guaranteed Floor</span>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Message -->
+                    <div class="mt-4 p-3 rounded-xl text-xs {% if crop.current_modal_price < crop.msp %}bg-blue-100/70 text-blue-900 font-medium{% else %}bg-slate-100 text-slate-700{% endif %}">
+                        {% if crop.current_modal_price < crop.msp %}
+                        <strong>Advantage:</strong> Selling at government procurement gives you <strong class="text-blue-950 font-bold">+₹{{ crop.msp_gap }}/qtl</strong> above open trader rates! Zero deduction, direct DBT.
+                        {% else %}
+                        <strong>Advantage:</strong> Open mandi price is currently ₹{{ crop.price_gap }}/qtl higher than MSP. Open market sale is recommended.
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100">
+                    <a href="#centres" class="text-xs font-bold text-blue-700 hover:text-blue-900 flex items-center gap-1">
+                        View Active Procurement Centres <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Active Procurement Centres in Uttar Pradesh -->
+    <div id="centres" class="mt-14 space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">Active Government Procurement Centers (UP)</h2>
+                <p class="text-xs text-slate-500">Verified locations, open procurement windows, and contact lines</p>
+            </div>
+            <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Live & Procuring
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% for center in procurement_centres %}
+            <div class="glass-card p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                            {{ center.scheme|truncatechars:38 }}
+                        </span>
+                        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">
+                            {{ center.status }}
+                        </span>
+                    </div>
+
+                    <h3 class="text-lg font-black text-slate-900 mt-3">{{ center.name }}</h3>
+                    <p class="text-xs text-slate-500 flex items-center gap-1 mt-1">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-agro-600"></i> {{ center.location }} ({{ center.district }}) • {{ center.distance_km }} km away
+                    </p>
+
+                    <div class="mt-4 p-3 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">Procurement Window:</span>
+                            <span class="font-bold text-slate-800 font-mono">{{ center.open_date }} to {{ center.close_date }}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[10px]">Settlement Mode:</span>
+                            <span class="font-bold text-agro-700">{{ center.payment_mode }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">Center Helpdesk: <strong>{{ center.contact }}</strong></span>
+                    <a href="https://fci.gov.in" target="_blank" class="font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1">
+                        Portal Link <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Registration Guidance Checklist (Section 8.3) -->
+    <div class="mt-14 bg-gradient-to-br from-slate-900 to-agro-950 rounded-3xl p-8 sm:p-10 text-white shadow-xl">
+        <div class="max-w-3xl">
+            <span class="text-amber-400 font-bold text-xs uppercase tracking-wider">Step-by-Step Portal Help</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Documents & Steps to Sell at MSP (UP Portal)</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-2">
+                Follow this short checklist before visiting the procurement depot for quick token issuance and direct DBT bank transfer.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-full bg-emerald-500 text-agro-950 font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">1</div>
+                    <div class="text-xs">
+                        <strong class="text-white block font-bold text-sm">Aadhaar & Active Mobile</strong>
+                        <span class="text-slate-300">Aadhaar card linked with active phone for biometric or OTP verification.</span>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-full bg-emerald-500 text-agro-950 font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">2</div>
+                    <div class="text-xs">
+                        <strong class="text-white block font-bold text-sm">Land Record (Khatauni / Khasra)</strong>
+                        <span class="text-slate-300">Revenue portal Khatauni copy indicating land area under crop cultivation.</span>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-full bg-emerald-500 text-agro-950 font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">3</div>
+                    <div class="text-xs">
+                        <strong class="text-white block font-bold text-sm">Bank Passbook (NPCI Mapped)</strong>
+                        <span class="text-slate-300">Bank account with NPCI Aadhaar seeding for direct DBT payment within 48-72 hours.</span>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-full bg-emerald-500 text-agro-950 font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">4</div>
+                    <div class="text-xs">
+                        <strong class="text-white block font-bold text-sm">E-Kharid Slot Booking Token</strong>
+                        <span class="text-slate-300">Book date & time slot online to avoid long truck queues at the procurement yard.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

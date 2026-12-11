@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <!-- Header Section -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-slate-200">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold mb-2">
+                <i data-lucide="layout-dashboard" class="w-3.5 h-3.5 text-purple-600"></i>
+                Section 11: District Agriculture Officers & FPO Intelligence Portal
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+                Officer & FPO Analytics Dashboard
+            </h1>
+            <p class="text-sm text-slate-500 mt-1">
+                Regional price trends, query heatmaps, group selling pools, and automated advisory reports.
+            </p>
+        </div>
+
+        <!-- Print & Export Buttons -->
+        <div class="flex items-center gap-3">
+            <a href="{% url 'report_print' %}" target="_blank" class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-sm transition-all hover:border-agro-400">
+                <i data-lucide="printer" class="w-4 h-4 text-slate-600"></i>
+                <span>Print Official Report</span>
+            </a>
+            <a href="{% url 'report_print' %}" target="_blank" class="inline-flex items-center gap-2 bg-agro-700 hover:bg-agro-800 text-white px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-md transition-all hover:scale-[1.02]">
+                <i data-lucide="download" class="w-4 h-4 text-amber-300"></i>
+                <span>Export PDF Summary</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- 4 High Level KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+        
+        <div class="glass-card p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-agro-700 flex items-center justify-center font-bold">
+                <i data-lucide="users" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <span class="text-xs text-slate-400 font-bold uppercase">Active Farmers</span>
+                <div class="text-2xl font-black text-slate-900 mt-0.5">{{ stats.farmers }}</div>
+                <span class="text-[11px] text-emerald-600 font-semibold">+{{ stats.farmers_week }} this week</span>
+            </div>
+        </div>
+
+        <div class="glass-card p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
+                <i data-lucide="indian-rupee" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <span class="text-xs text-slate-400 font-bold uppercase">Net Income Uplift</span>
+                <div class="text-2xl font-black text-slate-900 mt-0.5">{{ stats.uplift }}</div>
+                <span class="text-[11px] text-emerald-600 font-semibold">vs nearest mandi sales</span>
+            </div>
+        </div>
+
+        <div class="glass-card p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+                <i data-lucide="message-circle" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <span class="text-xs text-slate-400 font-bold uppercase">Queries Today</span>
+                <div class="text-2xl font-black text-slate-900 mt-0.5">{{ stats.queries_today }}</div>
+                <span class="text-[11px] text-blue-600 font-semibold">{{ stats.voice_pct }}% via voice / IVR</span>
+            </div>
+        </div>
+
+        <div class="glass-card p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
+                <i data-lucide="check-circle" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <span class="text-xs text-slate-400 font-bold uppercase">Accuracy & Trust</span>
+                <div class="text-2xl font-black text-slate-900 mt-0.5">{{ stats.satisfaction }}%</div>
+                <span class="text-[11px] text-purple-600 font-semibold">Farmer satisfaction rate</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Charts Row: Regional Price Distribution & Query Language Split -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-10">
+        
+        <!-- Regional Price Trend Chart (8 cols) -->
+        <div class="lg:col-span-8 glass-card p-6 sm:p-7 rounded-3xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">UP Multi-Mandi Price Comparison (Potato & Wheat)</h2>
+                    <p class="text-xs text-slate-500">Live Agmarknet modal rates across major UP districts</p>
+                </div>
+                <span class="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-xl font-bold">7-Day Benchmark</span>
+            </div>
+
+            <div class="h-72 w-full">
+                <canvas id="regionalMandiChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Query Language Distribution (4 cols) -->
+        <div class="lg:col-span-4 glass-card p-6 sm:p-7 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900">Farmer Query Channels & Dialects</h2>
+                <p class="text-xs text-slate-500">Breakdown of incoming farmer advisories</p>
+                
+                <div class="h-48 w-full mt-4 flex items-center justify-center">
+                    <canvas id="languageDonutChart"></canvas>
+                </div>
+            </div>
+
+            <div class="space-y-2 pt-4 border-t border-slate-100 text-xs">
+                {% for l in lang_stats %}
+                <div class="flex justify-between items-center">
+                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:{{ l.color }}"></span> {{ l.name }}</span>
+                    <strong class="text-slate-800">{{ l.pct }}%</strong>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Query Heatmap Table by UP District (Section 11) -->
+    <div class="mt-10 space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">District-Wise Query Heatmap & Advisories Needed</h2>
+                <p class="text-xs text-slate-500">Helps district agriculture officers identify where market advisories are most urgent</p>
+            </div>
+            <span class="text-xs bg-agro-100 text-agro-800 font-bold px-3 py-1 rounded-full">Updated Hourly</span>
+        </div>
+
+        <div class="glass-card rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 uppercase tracking-wider font-semibold">
+                        <tr>
+                            <th class="py-3.5 px-6">District</th>
+                            <th class="py-3.5 px-6">Queries Today</th>
+                            <th class="py-3.5 px-6">Top Commodity</th>
+                            <th class="py-3.5 px-6">Dominant Dialect</th>
+                            <th class="py-3.5 px-6">Satisfaction</th>
+                            <th class="py-3.5 px-6 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                        {% for row in heatmaps %}
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-6 font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                {{ row.district }}
+                            </td>
+                            <td class="py-4 px-6 font-mono font-bold">{{ row.queries_today }}</td>
+                            <td class="py-4 px-6 font-medium text-agro-800">{{ row.top_crop }}</td>
+                            <td class="py-4 px-6 text-slate-500">{{ row.dominant_dialect }}</td>
+                            <td class="py-4 px-6">
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">
+                                    {{ row.pct_satisfied }}%
+                                </span>
+                            </td>
+                            <td class="py-4 px-6 text-right">
+                                <a href="{% url 'advisor' %}?crop=potato" class="text-agro-600 hover:text-agro-800 font-bold">
+                                    Broadcast Advisory →
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Group Produce Pooling Feature F15 (Section 4.3) -->
+    <div class="mt-14 space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">Active Group-Selling Freight Pools (Feature F15)</h2>
+                <p class="text-xs text-slate-500">Nearby farmers combining harvest to hire full trucks and cut freight fees per quintal</p>
+            </div>
+            <span class="text-xs bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full">Collective Bargaining</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% for pool in group_pools %}
+            <div class="glass-card p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">
+                            {{ pool.crop }}
+                        </span>
+                        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">
+                            {{ pool.status }}
+                        </span>
+                    </div>
+
+                    <h3 class="text-lg font-black text-slate-900 mt-3">{{ pool.district }}</h3>
+                    <p class="text-xs text-slate-500 mt-1">
+                        Destination: <strong>{{ pool.target_mandi }}</strong> • Vehicle: {{ pool.vehicle_type }}
+                    </p>
+
+                    <div class="grid grid-cols-3 gap-3 mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                        <div>
+                            <span class="text-[10px] text-slate-400 block font-semibold">Farmers Joined</span>
+                            <span class="text-base font-black text-slate-800">{{ pool.farmers_joined }} Kisan</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 block font-semibold">Total Pooled</span>
+                            <span class="text-base font-black text-agro-700 font-mono">{{ pool.total_quantity_qtl }} qtl</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 block font-semibold">Freight Saved</span>
+                            <span class="text-base font-black text-emerald-600 font-mono">-₹{{ pool.transport_cost_saved_per_qtl }}/qtl</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-emerald-700 font-bold">Total Saved: ₹{{ pool.total_collective_savings|stringformat:"d" }}</span>
+                    <button data-pool-id="{{ pool.id }}" data-pool-crop="{{ pool.crop }}" class="join-pool-btn bg-agro-700 hover:bg-agro-800 text-white font-bold px-3 py-1.5 rounded-xl transition-colors">
+                        Join This Pool
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{{ chart_json|json_script:"dash-data" }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const D = JSON.parse(document.getElementById('dash-data').textContent);
+    const barCtx = document.getElementById('regionalMandiChart');
+    if (barCtx && typeof Chart !== 'undefined') {
+        new Chart(barCtx, { type: 'bar',
+            data: { labels: D.mandis, datasets: [
+                { label: D.potato_label, data: D.potato, backgroundColor: '#10b981', borderRadius: 8 },
+                { label: D.wheat_label, data: D.wheat, backgroundColor: '#f59e0b', borderRadius: 8 }] },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { callback: v => `₹${v}` } } } } });
+    }
+    const donutCtx = document.getElementById('languageDonutChart');
+    if (donutCtx && typeof Chart !== 'undefined') {
+        new Chart(donutCtx, { type: 'doughnut',
+            data: { labels: D.lang_labels, datasets: [{ data: D.lang_values, backgroundColor: D.lang_colors, borderWidth: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, cutout: '72%' } });
+    }
+    document.querySelectorAll('.join-pool-btn').forEach(btn => btn.addEventListener('click', async function() {
+        const phone = prompt(KD.tr('pool_phone', 'Your 10-digit mobile number'));
+        if (!phone) return;
+        const qty = prompt(KD.tr('pool_qty', 'Quintals you will add to the pool'), '20');
+        if (!qty) return;
+        const r = await fetch('/api/pool/join/', { method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ pool_id: this.dataset.poolId, phone: phone, quantity: qty }) });
+        const j = await r.json();
+        alert(j.message || j.error);
+        if (j.status === 'success') location.reload();
+    }));
+});
+</script>
+{% endblock %}

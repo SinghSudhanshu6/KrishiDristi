@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Hind:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            font-family: 'Outfit', 'Hind', sans-serif;
+            color: #1e293b;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                padding: 0 !important;
+            }
+            .page-break {
+                page-break-after: always;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 p-4 sm:p-10 text-slate-800">
+
+    <!-- Top Action Bar (hidden when printing) -->
+    <div class="max-w-4xl mx-auto mb-6 flex items-center justify-between no-print">
+        <a href="{% url 'dashboard' %}" class="text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+            ← Back to Dashboard
+        </a>
+        <a href="{% url 'report_pdf' %}" class="no-print" style="display:inline-block;margin-right:8px;padding:8px 12px;border-radius:8px;background:#047857;color:#fff;font-size:14px;font-weight:600">⬇ Download PDF (ReportLab)</a>
+<button onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow flex items-center gap-2 transition-transform hover:scale-105">
+            🖨️ Print / Save as PDF (ReportLab Style)
+        </button>
+    </div>
+
+    <!-- Official Report Document Paper -->
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl p-8 sm:p-14 shadow-xl border border-slate-200">
+        
+        <!-- Header Letterhead -->
+        <div class="flex items-start justify-between pb-6 border-b-2 border-emerald-800">
+            <div>
+                <div class="text-2xl font-black text-emerald-950 tracking-tight">
+                    KRISHI<span class="text-emerald-600">DRISTI</span> (कृषि दृष्टि)
+                </div>
+                <div class="text-xs font-bold text-emerald-800 uppercase tracking-wider mt-0.5">
+                    Farmer Market Price Intelligence & Mandi Advisory System
+                </div>
+                <p class="text-xs text-slate-500 mt-1">
+                    Department of Agricultural Marketing & Mandi Intelligence • Uttar Pradesh
+                </p>
+            </div>
+            <div class="text-right text-xs text-slate-500 space-y-0.5">
+                <div><strong>Report Date:</strong> {{ generation_time }}</div>
+                <div><strong>Frequency:</strong> Weekly Regional Bulletin</div>
+                <div><strong>Data Authority:</strong> Agmarknet-format data (simulated)</div>
+            </div>
+        </div>
+
+        <!-- Executive Summary Block -->
+        <div class="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+            <strong class="text-slate-900 block mb-1">Weekly Intelligence Brief:</strong>
+            {{ brief|safe }}
+        </div>
+
+        <!-- Commodity Price Matrix -->
+        <div class="mt-8">
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">
+                1. Official Agmarknet Modal Rates & Sell/Hold Guidance
+            </h3>
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg overflow-hidden">
+                <thead class="bg-slate-100 text-slate-700 border-b border-slate-200 font-bold uppercase text-[10px]">
+                    <tr>
+                        <th class="p-2.5">Crop</th>
+                        <th class="p-2.5">Modal Rate</th>
+                        <th class="p-2.5">10-Day Trend</th>
+                        <th class="p-2.5">Govt MSP</th>
+                        <th class="p-2.5">System Recommendation</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 font-medium">
+                    {% for c in crops %}
+                    <tr>
+                        <td class="p-2.5 font-bold">{{ c.name }} ({{ c.name_hi }})</td>
+                        <td class="p-2.5 font-mono">₹{{ c.current_modal_price }}/qtl</td>
+                        <td class="p-2.5 font-mono {% if c.change_pct > 0 %}text-emerald-700{% else %}text-rose-600{% endif %}">
+                            {{ c.trend_summary }}
+                        </td>
+                        <td class="p-2.5 font-mono">{% if c.msp %}₹{{ c.msp }}{% else %}N/A{% endif %}</td>
+                        <td class="p-2.5 font-bold text-emerald-800">{{ c.recommendation }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Regional UP Mandis Benchmark -->
+        <div class="mt-8">
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">
+                2. Key UP Mandi Terminals Monitored
+            </h3>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                {% for m in mandis %}
+                <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 flex justify-between items-center">
+                    <div>
+                        <strong class="text-slate-900">{{ m.name }}</strong>
+                        <div class="text-[11px] text-slate-500">District: {{ m.district }}</div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[11px] text-emerald-700 font-bold block">Fee: {{ m.market_fee_pct }}%</span>
+                        <span class="text-[10px] text-slate-400 font-mono">{{ m.avg_daily_arrivals_tons }} qtl/day</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Active MSP Procurement Depots -->
+        <div class="mt-8">
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">
+                3. Active Government Procurement Centers (DBT 48-72 Hours)
+            </h3>
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg overflow-hidden">
+                <thead class="bg-slate-100 text-slate-700 border-b border-slate-200 font-bold uppercase text-[10px]">
+                    <tr>
+                        <th class="p-2.5">Procurement Center</th>
+                        <th class="p-2.5">District</th>
+                        <th class="p-2.5">Window</th>
+                        <th class="p-2.5">Payment Turnaround</th>
+                        <th class="p-2.5">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 font-medium">
+                    {% for center in centres %}
+                    <tr>
+                        <td class="p-2.5 font-bold">{{ center.name }}</td>
+                        <td class="p-2.5">{{ center.district }}</td>
+                        <td class="p-2.5 font-mono text-[11px]">{{ center.open_date }} to {{ center.close_date }}</td>
+                        <td class="p-2.5 text-emerald-700 font-semibold">{{ center.payment_mode }}</td>
+                        <td class="p-2.5 font-bold text-emerald-800">{{ center.status }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Official Sign-off & Section 12 Disclaimer -->
+        <div class="mt-12 pt-6 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center text-xs text-slate-500 gap-4">
+            <div class="max-w-md">
+                <strong>Disclaimer (Section 12 PDR):</strong>
+                Every answer displays its data source and date for complete traceability. Advisory recommendations represent algorithmic decision intelligence to assist farmers and officers, not a financial guarantee.
+            </div>
+            <div class="text-right">
+                <div class="font-bold text-slate-900">KrishiDristi Advisory Engine</div>
+                <div class="text-[11px] text-slate-400">Automated ReportLab System</div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

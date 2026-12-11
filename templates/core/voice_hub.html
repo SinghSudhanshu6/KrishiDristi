@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <!-- Header Section -->
+    <div class="pb-8 border-b border-slate-200">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
+            <i data-lucide="languages" class="w-3.5 h-3.5 text-emerald-600"></i>
+            Section 10: Language & Dialect Accessibility Layer
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            Dialect Vocabulary & Voice Intelligence Hub
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+            Bridging the digital divide for 2.3 crore UP farm households who speak Awadhi and Bhojpuri.
+        </p>
+    </div>
+
+    <!-- 4 Accessibility Principles from Section 10 -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mt-8">
+        
+        <div class="glass-card p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-agro-700 flex items-center justify-center font-bold text-sm mb-3">1</div>
+            <h3 class="text-base font-bold text-slate-900">Hindi First STT/TTS</h3>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                Reliable speech-to-text models trained on Indian accents with zero-latency audio response streaming.
+            </p>
+        </div>
+
+        <div class="glass-card p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm mb-3">2</div>
+            <h3 class="text-base font-bold text-slate-900">Dialect Entity Mapping</h3>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                Awadhi and Bhojpuri colloquial crop, unit, and action words mapped automatically to standardized database entities.
+            </p>
+        </div>
+
+        <div class="glass-card p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm mb-3">3</div>
+            <h3 class="text-base font-bold text-slate-900">Confirmation Guardrail</h3>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                Before issuing final financial advice, bot confirms crop and quantity ("40 quintal aloo, correct?") to avoid mishearing.
+            </p>
+        </div>
+
+        <div class="glass-card p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm mb-3">4</div>
+            <h3 class="text-base font-bold text-slate-900">Under 30s Spoken Audio</h3>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                Concise voice notes structured with numbers spoken clearly, ending with exactly one actionable decision.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Dialect Dictionary Showcase Table (Section 10) -->
+    <div class="mt-12 space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">Awadhi & Bhojpuri Agricultural Entity Dictionary</h2>
+                <p class="text-xs text-slate-500">How informal dialect spoken phrases are interpreted into machine decisions</p>
+            </div>
+            <span class="text-xs bg-agro-100 text-agro-800 font-bold px-3 py-1 rounded-full">NLP Vocabulary Layer</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% for item in dialect_dictionary %}
+            <div class="glass-card p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full {% if item.dialect == 'Awadhi' %}bg-amber-100 text-amber-800{% else %}bg-blue-100 text-blue-800{% endif %}">
+                            {{ item.dialect }} Dialect
+                        </span>
+                        <span class="text-xs text-slate-400 font-medium">Mapped to: <strong class="text-slate-800">{{ item.english }}</strong></span>
+                    </div>
+
+                    <div class="mt-4">
+                        <div class="text-xs text-slate-400 font-medium">Spoken Local Terms:</div>
+                        <div class="text-lg font-black text-slate-900 mt-0.5">{{ item.local_term }}</div>
+                        <div class="text-xs text-agro-700 font-semibold font-devanagari mt-0.5">मानक हिन्दी: {{ item.standard_hindi }}</div>
+                    </div>
+
+                    <div class="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+                        <div class="text-[11px] text-slate-400 font-semibold uppercase">Sample Spoken Query:</div>
+                        <div class="text-xs font-bold text-slate-800 font-devanagari">"{{ item.sample_phrase }}"</div>
+                        <div class="text-[11px] text-slate-500 italic">"{{ item.sample_phrase_en }}"</div>
+                    </div>
+                </div>
+
+                <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-[11px] text-emerald-700 font-medium">Auto-normalized by NLP parser</span>
+                    <button class="speak-phrase-btn text-xs px-3 py-1.5 rounded-xl bg-agro-700 hover:bg-agro-800 text-white font-semibold flex items-center gap-1.5 transition-colors"
+                            data-speech="{{ item.sample_phrase }}">
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Play Voice Audio
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.speak-phrase-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const phrase = this.dataset.speech;
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const utt = new SpeechSynthesisUtterance(phrase);
+                    utt.lang = 'hi-IN';
+                    window.speechSynthesis.speak(utt);
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
