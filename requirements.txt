@@ -1,0 +1,5 @@
+Django>=5.0
+reportlab>=4.0
+# optional for production:
+# psycopg2-binary   (PostgreSQL)
+# gunicorn
